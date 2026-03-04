@@ -127,7 +127,6 @@ export default function App() {
   const [hairstyles, setHairstyles] = useState<Hairstyle[]>([]);
   const [stylists, setStylists] = useState<Stylist[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [authForm, setAuthForm] = useState({ email: '', password: '', name: '' });
   const [authError, setAuthError] = useState('');
@@ -220,7 +219,6 @@ export default function App() {
         if (res.ok) {
           setUser(data);
           localStorage.setItem('user', JSON.stringify(data));
-          setIsAuthOpen(false);
         } else {
           setAuthError(data.error || 'Authentication failed');
         }
@@ -239,10 +237,7 @@ export default function App() {
   };
 
   const handleBooking = async () => {
-    if (!user) {
-      setIsAuthOpen(true);
-      return;
-    }
+    if (!user) return;
     const res = await fetch('/api/appointments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -262,10 +257,7 @@ export default function App() {
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      setIsAuthOpen(true);
-      return;
-    }
+    if (!user) return;
     const res = await fetch('/api/reviews', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -293,10 +285,104 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#fdfcfb] text-stone-900 font-sans">
-      <Navbar user={user} onLogout={handleLogout} onOpenAuth={() => setIsAuthOpen(true)} />
+      <AnimatePresence mode="wait">
+        {!user ? (
+          <motion.div
+            key="auth-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900"
+          >
+            <div className="absolute inset-0 z-0">
+              <img 
+                src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&q=80&w=1920" 
+                className="w-full h-full object-cover opacity-30"
+                alt="Salon interior"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-stone-900/80 to-stone-900" />
+            </div>
 
-      {/* Hero Section */}
-      <header className="relative h-[80vh] flex items-center justify-center overflow-hidden pt-16">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              className="relative bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden z-10"
+            >
+              <div className="p-12">
+                <div className="text-center mb-8">
+                  <div className="flex items-center justify-center gap-2 mb-4">
+                    <Scissors className="w-8 h-8 text-stone-800" />
+                    <span className="text-3xl font-serif italic font-bold text-stone-900">Hair Glam</span>
+                  </div>
+                  <h2 className="text-2xl font-serif italic mb-2">
+                    {authMode === 'login' ? 'Welcome Back' : 'Create Account'}
+                  </h2>
+                  <p className="text-stone-500 text-sm">
+                    {authMode === 'login' ? 'Sign in to access your boutique experience' : 'Join Hair Glam for exclusive styling benefits'}
+                  </p>
+                </div>
+
+                <form onSubmit={handleAuth} className="space-y-4">
+                  {authMode === 'signup' && (
+                    <input 
+                      required
+                      type="text" 
+                      placeholder="Full Name"
+                      value={authForm.name}
+                      onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                      className="w-full px-6 py-4 rounded-2xl border-2 border-stone-100 focus:border-stone-900 outline-none transition-all"
+                    />
+                  )}
+                  <input 
+                    required
+                    type="email" 
+                    placeholder="Email Address"
+                    value={authForm.email}
+                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                    className="w-full px-6 py-4 rounded-2xl border-2 border-stone-100 focus:border-stone-900 outline-none transition-all"
+                  />
+                  <input 
+                    required
+                    type="password" 
+                    placeholder="Password"
+                    value={authForm.password}
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                    className="w-full px-6 py-4 rounded-2xl border-2 border-stone-100 focus:border-stone-900 outline-none transition-all"
+                  />
+                  
+                  {authError && (
+                    <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-xl border border-red-100">
+                      <AlertCircle className="w-4 h-4" /> {authError}
+                    </div>
+                  )}
+
+                  <button className="w-full bg-stone-900 text-white py-5 rounded-2xl font-bold text-lg hover:bg-stone-800 transition-all shadow-lg mt-4">
+                    {authMode === 'login' ? 'Sign In' : 'Create Account'}
+                  </button>
+                </form>
+
+                <div className="mt-8 text-center">
+                  <button 
+                    onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
+                    className="text-stone-500 hover:text-stone-900 transition-colors text-sm"
+                  >
+                    {authMode === 'login' ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="main-app"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="pt-16"
+          >
+            <Navbar user={user} onLogout={handleLogout} onOpenAuth={() => {}} />
+
+            {/* Hero Section */}
+            <header className="relative h-[80vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img 
             src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&q=80&w=1920" 
@@ -535,18 +621,7 @@ export default function App() {
 
           <div className="lg:sticky lg:top-32">
             <h3 className="text-2xl font-serif italic mb-6">Your Appointments</h3>
-            {!user ? (
-              <div className="bg-stone-50 p-12 rounded-[2rem] text-center border-2 border-dashed border-stone-200">
-                <User className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-                <p className="text-stone-500 mb-6">Sign in to view and manage your bookings.</p>
-                <button 
-                  onClick={() => setIsAuthOpen(true)}
-                  className="text-stone-900 font-bold border-b-2 border-stone-900"
-                >
-                  Sign In Now
-                </button>
-              </div>
-            ) : myAppointments.length > 0 ? (
+            {myAppointments.length > 0 ? (
               <div className="space-y-4">
                 {myAppointments.map(app => (
                   <div key={app.id} className="bg-white p-6 rounded-2xl shadow-sm border border-stone-100 flex justify-between items-center">
@@ -684,84 +759,7 @@ export default function App() {
           &copy; {new Date().getFullYear()} Hair Glam Studio. All rights reserved.
         </div>
       </footer>
-
-      {/* Auth Modal */}
-      <AnimatePresence>
-        {isAuthOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsAuthOpen(false)}
-              className="absolute inset-0 bg-stone-900/60 backdrop-blur-sm"
-            />
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden"
-            >
-              <div className="p-12">
-                <div className="text-center mb-8">
-                  <h2 className="text-3xl font-serif italic mb-2">
-                    {authMode === 'login' ? 'Welcome Back' : 'Create Account'}
-                  </h2>
-                  <p className="text-stone-500">
-                    {authMode === 'login' ? 'Sign in to manage your appointments' : 'Join our community for exclusive benefits'}
-                  </p>
-                </div>
-
-                <form onSubmit={handleAuth} className="space-y-4">
-                  {authMode === 'signup' && (
-                    <input 
-                      required
-                      type="text" 
-                      placeholder="Full Name"
-                      value={authForm.name}
-                      onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                      className="w-full px-6 py-4 rounded-2xl border-2 border-stone-100 focus:border-stone-900 outline-none transition-all"
-                    />
-                  )}
-                  <input 
-                    required
-                    type="email" 
-                    placeholder="Email Address"
-                    value={authForm.email}
-                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                    className="w-full px-6 py-4 rounded-2xl border-2 border-stone-100 focus:border-stone-900 outline-none transition-all"
-                  />
-                  <input 
-                    required
-                    type="password" 
-                    placeholder="Password"
-                    value={authForm.password}
-                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                    className="w-full px-6 py-4 rounded-2xl border-2 border-stone-100 focus:border-stone-900 outline-none transition-all"
-                  />
-                  
-                  {authError && (
-                    <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-xl border border-red-100">
-                      <AlertCircle className="w-4 h-4" /> {authError}
-                    </div>
-                  )}
-
-                  <button className="w-full bg-stone-900 text-white py-5 rounded-2xl font-bold text-lg hover:bg-stone-800 transition-all shadow-lg mt-4">
-                    {authMode === 'login' ? 'Sign In' : 'Create Account'}
-                  </button>
-                </form>
-
-                <div className="mt-8 text-center">
-                  <button 
-                    onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
-                    className="text-stone-500 hover:text-stone-900 transition-colors"
-                  >
-                    {authMode === 'login' ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 

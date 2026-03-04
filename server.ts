@@ -10,52 +10,53 @@ const __dirname = path.dirname(__filename);
 const db = new Database("hairdressing.db");
 
 // Initialize Database
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT UNIQUE,
-    password TEXT,
-    name TEXT
-  );
+try {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT UNIQUE,
+      password TEXT,
+      name TEXT
+    );
 
-  CREATE TABLE IF NOT EXISTS stylists (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT,
-    bio TEXT,
-    image TEXT,
-    location TEXT
-  );
+    CREATE TABLE IF NOT EXISTS stylists (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT,
+      bio TEXT,
+      image TEXT,
+      location TEXT
+    );
 
-  CREATE TABLE IF NOT EXISTS hairstyles (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT,
-    description TEXT,
-    price REAL,
-    image TEXT
-  );
+    CREATE TABLE IF NOT EXISTS hairstyles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT,
+      description TEXT,
+      price REAL,
+      image TEXT
+    );
 
-  CREATE TABLE IF NOT EXISTS appointments (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER,
-    stylist_id INTEGER,
-    date TEXT,
-    time_slot TEXT,
-    FOREIGN KEY(user_id) REFERENCES users(id),
-    FOREIGN KEY(stylist_id) REFERENCES stylists(id)
-  );
+    CREATE TABLE IF NOT EXISTS appointments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      stylist_id INTEGER,
+      date TEXT,
+      time_slot TEXT,
+      FOREIGN KEY(user_id) REFERENCES users(id),
+      FOREIGN KEY(stylist_id) REFERENCES stylists(id)
+    );
 
-  CREATE TABLE IF NOT EXISTS reviews (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER,
-    rating INTEGER,
-    comment TEXT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(user_id) REFERENCES users(id)
-  );
-
-  -- Ensure location column exists
-  PRAGMA table_info(stylists);
-`);
+    CREATE TABLE IF NOT EXISTS reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      rating INTEGER,
+      comment TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(user_id) REFERENCES users(id)
+    );
+  `);
+} catch (e) {
+  console.error("Error initializing tables:", e);
+}
 
 try {
   db.exec("ALTER TABLE stylists ADD COLUMN location TEXT;");
@@ -95,8 +96,6 @@ if (hairstyleCount.count === 0) {
 async function startServer() {
   const app = express();
   app.use(express.json());
-
-  // --- API Routes ---
 
   // Auth
   app.post("/api/signup", (req, res) => {
